@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PetroleumSegment } from './PetroleumSegment.js';
+import type { ActorManifest } from './ActorManifest.js';
 import type { GateDecision } from './GateDecision.js';
+import type { PetroleumSegment } from './PetroleumSegment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,44 +19,46 @@ import type {
 
 export namespace CoverageSnapshot {
   export type PropertyKeys =
-    | 'capturedAt'
-    | 'cellPlanOutput'
-    | 'coveredCount'
+    | 'canonicalTargetId'
+    | 'coverageRatio'
+    | 'coveredSegmentCount'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'overallCoverage'
-    | 'segmentId'
-    | 'snapshotId'
-    | 'totalSegments'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'snapshotTimestamp'
+    | 'totalExpectedCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly coveredSegments: PetroleumSegment.ObjectSet;
     readonly gateDecisions: GateDecision.ObjectSet;
-    readonly measuredSegment: $SingleLinkAccessor<PetroleumSegment>;
+    readonly producingManifest: $SingleLinkAccessor<ActorManifest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CellPlanOutput'
+     *   display name: 'CoverageRatio'
      */
-    readonly cellPlanOutput: $PropType['string'] | undefined;
+    readonly coverageRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CoveredCount'
+     *   display name: 'CoveredSegmentCount'
      */
-    readonly coveredCount: $PropType['integer'] | undefined;
+    readonly coveredSegmentCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -71,6 +74,12 @@ export namespace CoverageSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -83,27 +92,27 @@ export namespace CoverageSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'OverallCoverage'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly overallCoverage: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SegmentId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly segmentId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotId'
+     *   display name: 'SnapshotTimestamp'
      */
-    readonly snapshotId: $PropType['string'];
+    readonly snapshotTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalSegments'
+     *   display name: 'TotalExpectedCount'
      */
-    readonly totalSegments: $PropType['integer'] | undefined;
+    readonly totalExpectedCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +146,16 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CoverageSnapshot';
-  primaryKeyApiName: 'snapshotId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CoverageSnapshot.ObjectSet;
     props: CoverageSnapshot.Props;
     linksType: CoverageSnapshot.Links;
     strictProps: CoverageSnapshot.StrictProps;
-    requiredProps: 'snapshotId';
+    requiredProps: 'entityId';
     apiName: 'CoverageSnapshot';
-    description: 'A point-in-time measurement of which segments are covered in the graph, computed every 6 hours.';
+    description: 'A point-in-time measurement of which country-segment pairs are represented in the coverage graph.';
     displayName: 'Coverage Snapshot';
     icon: {
       type: 'blueprint';
@@ -155,37 +164,38 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      coveredSegments: $ObjectMetadata.Link<PetroleumSegment, true>;
       gateDecisions: $ObjectMetadata.Link<GateDecision, true>;
-      measuredSegment: $ObjectMetadata.Link<PetroleumSegment, false>;
+      producingManifest: $ObjectMetadata.Link<ActorManifest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'snapshotId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CellPlanOutput'
+       *   display name: 'CoverageRatio'
        */
-      cellPlanOutput: $PropertyDef<'string', 'nullable', 'single'>;
+      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CoveredCount'
+       *   display name: 'CoveredSegmentCount'
        */
-      coveredCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      coveredSegmentCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,6 +211,12 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -213,27 +229,27 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OverallCoverage'
+       *   display name: 'OntologyVerificationState'
        */
-      overallCoverage: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SegmentId'
+       *   display name: 'RepositoryAnchorId'
        */
-      segmentId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotId'
+       *   display name: 'SnapshotTimestamp'
        */
-      snapshotId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      snapshotTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalSegments'
+       *   display name: 'TotalExpectedCount'
        */
-      totalSegments: $PropertyDef<'integer', 'nullable', 'single'>;
+      totalExpectedCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +265,7 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
     };
     rid: 'ri.CoverageSnapshot';
     status: 'ACTIVE';
-    titleProperty: 'snapshotId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +275,7 @@ export const CoverageSnapshot = {
   type: 'object',
   apiName: 'CoverageSnapshot',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'snapshotId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CoverageSnapshot',

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ActorManifest } from './ActorManifest.js';
+import type { GateDecision } from './GateDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,32 @@ import type {
 
 export namespace OperatorRunbook {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'filePath'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'lastUpdated'
-    | 'runbookId'
-    | 'title'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'procedureSteps'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
+    | 'runbookVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly guidedManifests: ActorManifest.ObjectSet;
+    readonly referencingDecision: $SingleLinkAccessor<GateDecision>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,15 +58,15 @@ export namespace OperatorRunbook {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'FilePath'
+     *   display name: 'ExecutionMode'
      */
-    readonly filePath: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +76,39 @@ export namespace OperatorRunbook {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsPublished'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunbookId'
+     *   display name: 'ProcedureSteps'
      */
-    readonly runbookId: $PropType['string'];
+    readonly procedureSteps: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'PublishedAt'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunbookVersion'
+     */
+    readonly runbookVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +142,16 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OperatorRunbook';
-  primaryKeyApiName: 'runbookId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OperatorRunbook.ObjectSet;
     props: OperatorRunbook.Props;
     linksType: OperatorRunbook.Links;
     strictProps: OperatorRunbook.StrictProps;
-    requiredProps: 'runbookId';
+    requiredProps: 'entityId';
     apiName: 'OperatorRunbook';
-    description: 'An operator-facing document (e.g. docs/operator-quickstart.md) describing how to inspect and validate the descriptor without executing it.';
+    description: 'An operator-facing procedural document describing how to inspect and validate coverage snapshots.';
     displayName: 'Operator Runbook';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      guidedManifests: $ObjectMetadata.Link<ActorManifest, true>;
+      referencingDecision: $ObjectMetadata.Link<GateDecision, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'runbookId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,15 +193,15 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FilePath'
+       *   display name: 'ExecutionMode'
        */
-      filePath: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +211,39 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsPublished'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunbookId'
+       *   display name: 'ProcedureSteps'
        */
-      runbookId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      procedureSteps: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'PublishedAt'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunbookVersion'
+       */
+      runbookVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
     };
     rid: 'ri.OperatorRunbook';
     status: 'ACTIVE';
-    titleProperty: 'runbookId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const OperatorRunbook = {
   type: 'object',
   apiName: 'OperatorRunbook',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'runbookId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OperatorRunbook',

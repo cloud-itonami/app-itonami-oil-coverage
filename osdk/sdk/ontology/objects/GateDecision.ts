@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CoverageSnapshot } from './CoverageSnapshot.js';
-import type { AttestationRecord } from './AttestationRecord.js';
+import type { OperatorRunbook } from './OperatorRunbook.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,21 +18,23 @@ import type {
 
 export namespace GateDecision {
   export type PropertyKeys =
-    | 'attestationsPresent'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionId'
-    | 'denyReason'
+    | 'decisionOutcome'
     | 'egressPermitted'
+    | 'entityId'
     | 'evaluatedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAllowed'
-    | 'snapshotId'
+    | 'ontologyVerificationState'
+    | 'presentAttestations'
+    | 'repositoryAnchorId'
+    | 'requiredAttestations'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly requiredAttestations: AttestationRecord.ObjectSet;
+    readonly runbooks: OperatorRunbook.ObjectSet;
     readonly triggeringSnapshot: $SingleLinkAccessor<CoverageSnapshot>;
   }
 
@@ -40,9 +42,9 @@ export namespace GateDecision {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationsPresent'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly attestationsPresent: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,21 +54,21 @@ export namespace GateDecision {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
+     *   display name: 'DecisionOutcome'
      */
-    readonly decisionId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'DenyReason'
-     */
-    readonly denyReason: $PropType['string'] | undefined;
+    readonly decisionOutcome: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -88,15 +90,27 @@ export namespace GateDecision {
     /**
      *   property status: active
      *
-     *   display name: 'IsAllowed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAllowed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotId'
+     *   display name: 'PresentAttestations'
      */
-    readonly snapshotId: $PropType['string'] | undefined;
+    readonly presentAttestations: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiredAttestations'
+     */
+    readonly requiredAttestations: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +144,16 @@ export interface GateDecision extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GateDecision';
-  primaryKeyApiName: 'decisionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GateDecision.ObjectSet;
     props: GateDecision.Props;
     linksType: GateDecision.Links;
     strictProps: GateDecision.StrictProps;
-    requiredProps: 'decisionId';
+    requiredProps: 'entityId';
     apiName: 'GateDecision';
-    description: 'The outcome of the murakumo.kotoba deny-by-default evaluation: allow or deny based on attestation completeness.';
+    description: 'A deny-by-default gate decision record indicating whether effects are permitted to proceed.';
     displayName: 'Gate Decision';
     icon: {
       type: 'blueprint';
@@ -148,25 +162,25 @@ export interface GateDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      requiredAttestations: $ObjectMetadata.Link<AttestationRecord, true>;
+      runbooks: $ObjectMetadata.Link<OperatorRunbook, true>;
       triggeringSnapshot: $ObjectMetadata.Link<CoverageSnapshot, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'decisionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationsPresent'
+       *   display name: 'CanonicalTargetId'
        */
-      attestationsPresent: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,21 +190,21 @@ export interface GateDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
+       *   display name: 'DecisionOutcome'
        */
-      decisionId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DenyReason'
-       */
-      denyReason: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +226,27 @@ export interface GateDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAllowed'
+       *   display name: 'OntologyVerificationState'
        */
-      isAllowed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotId'
+       *   display name: 'PresentAttestations'
        */
-      snapshotId: $PropertyDef<'string', 'nullable', 'single'>;
+      presentAttestations: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiredAttestations'
+       */
+      requiredAttestations: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +262,7 @@ export interface GateDecision extends $ObjectTypeDefinition {
     };
     rid: 'ri.GateDecision';
     status: 'ACTIVE';
-    titleProperty: 'decisionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +272,7 @@ export const GateDecision = {
   type: 'object',
   apiName: 'GateDecision',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'decisionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GateDecision',

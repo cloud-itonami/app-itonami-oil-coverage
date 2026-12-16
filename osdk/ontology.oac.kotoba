@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-oil-coverage")
   (:iri-base "https://itonami.cloud/ns/oil-coverage-meta-actor#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :oil-coverage-meta-actor/ActorManifest
     (:extends [:kotoba/Resource])
-    (:implements [:oil-coverage-meta-actor/DomainGovernedArtifact])
-    (:primary-key :oil-coverage-meta-actor/manifestId)
-    (:required [:oil-coverage-meta-actor/manifestId :oil-coverage-meta-actor/actorName :oil-coverage-meta-actor/didValue :oil-coverage-meta-actor/pipelineCount :oil-coverage-meta-actor/snapshotTimestamp :oil-coverage-meta-actor/isExecutable :oil-coverage-meta-actor/runbookId])
-    (:invariant "No effect may be emitted unless all 7 attestations are present and valid; the gate is the sole authority on whether cell-plan output becomes")
-    (:meaning "Invariant enforcer"))
-
-  (class :oil-coverage-meta-actor/PetroleumSegment
-    (:extends [:kotoba/Resource])
-    (:implements [:oil-coverage-meta-actor/DomainGovernedArtifact])
-    (:primary-key :oil-coverage-meta-actor/segmentId)
-    (:required [:oil-coverage-meta-actor/segmentId :oil-coverage-meta-actor/segmentName :oil-coverage-meta-actor/coverageRatio :oil-coverage-meta-actor/lastMeasuredAt :oil-coverage-meta-actor/isCovered :oil-coverage-meta-actor/manifestId])
-    (:invariant "An ActorManifest is a declaration, never an executor; isExecutable is always false and no ActionType may mutate it to true.")
-    (:meaning "Type-level separation"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-coverage-meta-actor/entityId)
+    (:required [:oil-coverage-meta-actor/entityId :oil-coverage-meta-actor/actorDid :oil-coverage-meta-actor/manifestVersion :oil-coverage-meta-actor/declaredPipelines])
+    (:invariant "An ActorManifest must declare at least one pipeline and its actorDid must resolve to a valid DID document.")
+    (:meaning "Descriptor"))
 
   (class :oil-coverage-meta-actor/AttestationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:oil-coverage-meta-actor/DomainGovernedArtifact])
-    (:primary-key :oil-coverage-meta-actor/attestationId)
-    (:required [:oil-coverage-meta-actor/attestationId :oil-coverage-meta-actor/issuerDid :oil-coverage-meta-actor/issuedAt :oil-coverage-meta-actor/isValid :oil-coverage-meta-actor/scopeSegment :oil-coverage-meta-actor/decisionId])
-    (:invariant "coverageRatio must always be in [0.0, 1.0] and isCovered must be true if and only if coverageRatio > 0.0.")
-    (:meaning "Measurement invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-coverage-meta-actor/entityId)
+    (:required [:oil-coverage-meta-actor/entityId :oil-coverage-meta-actor/attestationDigest :oil-coverage-meta-actor/issuerDid :oil-coverage-meta-actor/isVerified :oil-coverage-meta-actor/issuedAt])
+    (:invariant "An AttestationRecord is only considered verified when its issuerDid is in the trusted issuer registry and its signature validates.")
+    (:meaning "Evidence"))
 
   (class :oil-coverage-meta-actor/CoverageSnapshot
     (:extends [:kotoba/Resource])
-    (:implements [:oil-coverage-meta-actor/DomainGovernedArtifact])
-    (:primary-key :oil-coverage-meta-actor/snapshotId)
-    (:required [:oil-coverage-meta-actor/snapshotId :oil-coverage-meta-actor/capturedAt :oil-coverage-meta-actor/totalSegments :oil-coverage-meta-actor/coveredCount :oil-coverage-meta-actor/overallCoverage :oil-coverage-meta-actor/cellPlanOutput :oil-coverage-meta-actor/segmentId])
-    (:invariant "The oil-coverage actor measures the other 6 segments from above; it must never contain or reference raw petroleum data (field, pipeline, ref")
-    (:meaning "Domain boundary"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-coverage-meta-actor/entityId)
+    (:required [:oil-coverage-meta-actor/entityId :oil-coverage-meta-actor/snapshotTimestamp :oil-coverage-meta-actor/coveredSegmentCount :oil-coverage-meta-actor/totalExpectedCount :oil-coverage-meta-actor/coverageRatio])
+    (:invariant "A GateDecision must deny by default; effects are permitted only when presentAttestations >= requiredAttestations.")
+    (:meaning "Guard"))
 
   (class :oil-coverage-meta-actor/GateDecision
     (:extends [:kotoba/Resource])
-    (:implements [:oil-coverage-meta-actor/DomainGovernedArtifact])
-    (:primary-key :oil-coverage-meta-actor/decisionId)
-    (:required [:oil-coverage-meta-actor/decisionId :oil-coverage-meta-actor/evaluatedAt :oil-coverage-meta-actor/attestationsPresent :oil-coverage-meta-actor/isAllowed :oil-coverage-meta-actor/denyReason :oil-coverage-meta-actor/snapshotId])
-    (:invariant "A GateDecision.isAllowed is true only when attestationsPresent equals exactly 7 and every linked AttestationRecord.isValid is true.")
-    (:meaning "Gate precondition"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-coverage-meta-actor/entityId)
+    (:required [:oil-coverage-meta-actor/entityId :oil-coverage-meta-actor/decisionOutcome :oil-coverage-meta-actor/requiredAttestations :oil-coverage-meta-actor/presentAttestations :oil-coverage-meta-actor/evaluatedAt])
+    (:invariant "A CoverageSnapshot's coverageRatio must be between 0.0 and 1.0 inclusive, and coveredSegmentCount must not exceed totalExpectedCount.")
+    (:meaning "Measurement"))
 
   (class :oil-coverage-meta-actor/OperatorRunbook
     (:extends [:kotoba/Resource])
-    (:implements [:oil-coverage-meta-actor/DomainGovernedArtifact])
-    (:primary-key :oil-coverage-meta-actor/runbookId)
-    (:required [:oil-coverage-meta-actor/runbookId :oil-coverage-meta-actor/title :oil-coverage-meta-actor/filePath :oil-coverage-meta-actor/lastUpdated :oil-coverage-meta-actor/isVerified])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-coverage-meta-actor/entityId)
+    (:required [:oil-coverage-meta-actor/entityId :oil-coverage-meta-actor/runbookVersion :oil-coverage-meta-actor/procedureSteps :oil-coverage-meta-actor/isPublished :oil-coverage-meta-actor/publishedAt])
+    (:invariant "A PetroleumSegment's segmentName must be one of the six canonical segments: upstream, midstream, refining, trading, shipping, distribution.")
+    (:meaning "Reference"))
+
+  (class :oil-coverage-meta-actor/PetroleumSegment
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-coverage-meta-actor/entityId)
+    (:required [:oil-coverage-meta-actor/entityId :oil-coverage-meta-actor/segmentName :oil-coverage-meta-actor/countryCode :oil-coverage-meta-actor/isInGraph :oil-coverage-meta-actor/lastSeenAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An operator-facing document (e.g. docs/operator-quickstart.md) describing how to inspect and validate the descriptor without executing it."))
+    (:meaning "A reference record for one of the six petroleum supply-chain segments measured by the meta-actor."))
 
-  (relation :oil-coverage-meta-actor/segmentHasCoverageSnapshot
-    (:from :oil-coverage-meta-actor/PetroleumSegment)
+  (relation :oil-coverage-meta-actor/hasAttestation
+    (:from :oil-coverage-meta-actor/ActorManifest)
+    (:to :oil-coverage-meta-actor/AttestationRecord)
+    (:foreign-key :oil-coverage-meta-actor/entityId))
+
+  (relation :oil-coverage-meta-actor/producesSnapshot
+    (:from :oil-coverage-meta-actor/ActorManifest)
     (:to :oil-coverage-meta-actor/CoverageSnapshot)
-    (:foreign-key :oil-coverage-meta-actor/segmentId))
+    (:foreign-key :oil-coverage-meta-actor/entityId))
 
-  (relation :oil-coverage-meta-actor/snapshotTriggersGateDecision
+  (relation :oil-coverage-meta-actor/triggersGate
     (:from :oil-coverage-meta-actor/CoverageSnapshot)
     (:to :oil-coverage-meta-actor/GateDecision)
-    (:foreign-key :oil-coverage-meta-actor/snapshotId))
+    (:foreign-key :oil-coverage-meta-actor/entityId))
 
-  (relation :oil-coverage-meta-actor/gateDecisionRequiresAttestation
-    (:from :oil-coverage-meta-actor/GateDecision)
-    (:to :oil-coverage-meta-actor/AttestationRecord)
-    (:foreign-key :oil-coverage-meta-actor/decisionId))
-
-  (relation :oil-coverage-meta-actor/actorManifestDeclaresSegment
-    (:from :oil-coverage-meta-actor/ActorManifest)
+  (relation :oil-coverage-meta-actor/coversSegment
+    (:from :oil-coverage-meta-actor/CoverageSnapshot)
     (:to :oil-coverage-meta-actor/PetroleumSegment)
-    (:foreign-key :oil-coverage-meta-actor/manifestId))
+    (:foreign-key :oil-coverage-meta-actor/entityId))
 
-  (relation :oil-coverage-meta-actor/runbookGuidesActorManifest
-    (:from :oil-coverage-meta-actor/OperatorRunbook)
-    (:to :oil-coverage-meta-actor/ActorManifest)
-    (:foreign-key :oil-coverage-meta-actor/runbookId))
+  (relation :oil-coverage-meta-actor/referencesRunbook
+    (:from :oil-coverage-meta-actor/GateDecision)
+    (:to :oil-coverage-meta-actor/OperatorRunbook)
+    (:foreign-key :oil-coverage-meta-actor/entityId))
 
-  (action :oil-coverage-meta-actor/measure-segment-coverage
-    (:target :oil-coverage-meta-actor/PetroleumSegment)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Recompute the coverageRatio and isCovered flag for a given petroleum segment based on graph presence."))
+  (cross-relation :oil-coverage-meta-actor/oilCoverageMetaActorToRepositoryAnchor
+    (:from :oil-coverage-meta-actor/ActorManifest)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :oil-coverage-meta-actor/repositoryAnchorId))
 
-  (action :oil-coverage-meta-actor/evaluate-deny-by-default-gate
-    (:target :oil-coverage-meta-actor/GateDecision)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Run the murakumo.kotoba gate logic: count valid attestations and produce an allow/deny decision."))
+  (cross-relation :oil-coverage-meta-actor/oilCoverageMetaActorToCanonicalParent
+    (:from :oil-coverage-meta-actor/ActorManifest)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :oil-coverage-meta-actor/canonicalTargetId))
 
   (action :oil-coverage-meta-actor/capture-coverage-snapshot
     (:target :oil-coverage-meta-actor/CoverageSnapshot)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a new point-in-time snapshot of all six segments' coverage status."))
+    (:meaning "Records a new point-in-time measurement of segment coverage across country-segment pairs."))
 
-  (action :oil-coverage-meta-actor/validate-attestation-record
-    (:target :oil-coverage-meta-actor/AttestationRecord)
+  (action :oil-coverage-meta-actor/evaluate-deny-by-default-gate
+    (:target :oil-coverage-meta-actor/GateDecision)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Verify signature, schema, and scope of a single attestation; update isValid accordingly."))
+    (:meaning "Evaluates whether all required attestations are present before permitting any effects to proceed."))
+
+  (action :oil-coverage-meta-actor/measure-segment-coverage
+    (:target :oil-coverage-meta-actor/PetroleumSegment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the isInGraph status and lastSeenAt timestamp for a petroleum segment record."))
 
   (action :oil-coverage-meta-actor/publish-operator-runbook
     (:target :oil-coverage-meta-actor/OperatorRunbook)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register or update an operator-facing runbook document and mark it as verified."))
+    (:meaning "Marks an operator runbook as published and records the publication timestamp."))
+
+  (action :oil-coverage-meta-actor/validate-attestation-record
+    (:target :oil-coverage-meta-actor/AttestationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Cryptographically verifies the attestation signature and updates the isVerified flag."))
 
 )

@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PetroleumSegment } from './PetroleumSegment.js';
-import type { OperatorRunbook } from './OperatorRunbook.js';
+import type { AttestationRecord } from './AttestationRecord.js';
+import type { CoverageSnapshot } from './CoverageSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +20,40 @@ import type {
 
 export namespace ActorManifest {
   export type PropertyKeys =
-    | 'actorName'
+    | 'actorDid'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didValue'
+    | 'declaredPipelines'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isExecutable'
-    | 'manifestId'
-    | 'pipelineCount'
-    | 'runbookId'
-    | 'snapshotTimestamp'
+    | 'manifestVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly declaredSegments: PetroleumSegment.ObjectSet;
-    readonly guidingRunbook: $SingleLinkAccessor<OperatorRunbook>;
+    readonly attestations: AttestationRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly snapshots: CoverageSnapshot.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorName'
+     *   display name: 'ActorDid'
      */
-    readonly actorName: $PropType['string'] | undefined;
+    readonly actorDid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +63,21 @@ export namespace ActorManifest {
     /**
      *   property status: active
      *
-     *   display name: 'DidValue'
+     *   display name: 'DeclaredPipelines'
      */
-    readonly didValue: $PropType['string'] | undefined;
+    readonly declaredPipelines: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,33 +93,21 @@ export namespace ActorManifest {
     /**
      *   property status: active
      *
-     *   display name: 'IsExecutable'
+     *   display name: 'ManifestVersion'
      */
-    readonly isExecutable: $PropType['boolean'] | undefined;
+    readonly manifestVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly manifestId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pipelineCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RunbookId'
-     */
-    readonly runbookId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SnapshotTimestamp'
-     */
-    readonly snapshotTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +141,16 @@ export interface ActorManifest extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ActorManifest';
-  primaryKeyApiName: 'manifestId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ActorManifest.ObjectSet;
     props: ActorManifest.Props;
     linksType: ActorManifest.Links;
     strictProps: ActorManifest.StrictProps;
-    requiredProps: 'manifestId';
+    requiredProps: 'entityId';
     apiName: 'ActorManifest';
-    description: 'A JSON-LD descriptor declaring what the oil-coverage actor names, requires, and pipelines it owns.';
+    description: 'A descriptor declaring what an actor names, what it requires, and which pipelines it claims to own.';
     displayName: 'Actor Manifest';
     icon: {
       type: 'blueprint';
@@ -155,25 +159,33 @@ export interface ActorManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      declaredSegments: $ObjectMetadata.Link<PetroleumSegment, true>;
-      guidingRunbook: $ObjectMetadata.Link<OperatorRunbook, false>;
+      attestations: $ObjectMetadata.Link<AttestationRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      snapshots: $ObjectMetadata.Link<CoverageSnapshot, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'manifestId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActorName'
+       *   display name: 'ActorDid'
        */
-      actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +195,21 @@ export interface ActorManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DidValue'
+       *   display name: 'DeclaredPipelines'
        */
-      didValue: $PropertyDef<'string', 'nullable', 'single'>;
+      declaredPipelines: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +225,21 @@ export interface ActorManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsExecutable'
+       *   display name: 'ManifestVersion'
        */
-      isExecutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      manifestVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestId'
+       *   display name: 'OntologyVerificationState'
        */
-      manifestId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      pipelineCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RunbookId'
-       */
-      runbookId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SnapshotTimestamp'
-       */
-      snapshotTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +255,7 @@ export interface ActorManifest extends $ObjectTypeDefinition {
     };
     rid: 'ri.ActorManifest';
     status: 'ACTIVE';
-    titleProperty: 'manifestId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +265,7 @@ export const ActorManifest = {
   type: 'object',
   apiName: 'ActorManifest',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'manifestId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ActorManifest',

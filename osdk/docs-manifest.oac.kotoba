@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-oil-coverage
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.oilcoveragemetaactor.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-oil-coverage")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 9132)
+    (:md/sha256 "47cb1656f305d46ee96feb92e83f9da4558640a0c9456473ded261d7a72f6181"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/adr/0001-descriptor-snapshot-not-an-executor.md")
+    (:md/role :adr)
+    (:md/bytes 5237)
+    (:md/sha256 "d1cbf45c75b1aa398b6ab233db5905ca64ff86d02ab6054fd275b0067c0c050c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 9227)
+    (:md/sha256 "8e6c7ab8594256270aff1aeae19905de3f751f3b5e9e76d2265062cb74648136"))
+
+)

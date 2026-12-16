@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CoverageSnapshot } from './CoverageSnapshot.js';
-import type { ActorManifest } from './ActorManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +17,38 @@ import type {
 
 export namespace PetroleumSegment {
   export type PropertyKeys =
-    | 'coverageRatio'
+    | 'canonicalTargetId'
+    | 'countryCode'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCovered'
-    | 'lastMeasuredAt'
-    | 'manifestId'
-    | 'segmentId'
+    | 'isInGraph'
+    | 'lastSeenAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'segmentName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coverageSnapshots: CoverageSnapshot.ObjectSet;
-    readonly declaringManifest: $SingleLinkAccessor<ActorManifest>;
+    readonly coveringSnapshot: $SingleLinkAccessor<CoverageSnapshot>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CoverageRatio'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coverageRatio: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CountryCode'
+     */
+    readonly countryCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +64,12 @@ export namespace PetroleumSegment {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -70,27 +82,27 @@ export namespace PetroleumSegment {
     /**
      *   property status: active
      *
-     *   display name: 'IsCovered'
+     *   display name: 'IsInGraph'
      */
-    readonly isCovered: $PropType['boolean'] | undefined;
+    readonly isInGraph: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastMeasuredAt'
+     *   display name: 'LastSeenAt'
      */
-    readonly lastMeasuredAt: $PropType['timestamp'] | undefined;
+    readonly lastSeenAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly manifestId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SegmentId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly segmentId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +142,16 @@ export interface PetroleumSegment extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PetroleumSegment';
-  primaryKeyApiName: 'segmentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PetroleumSegment.ObjectSet;
     props: PetroleumSegment.Props;
     linksType: PetroleumSegment.Links;
     strictProps: PetroleumSegment.StrictProps;
-    requiredProps: 'segmentId';
+    requiredProps: 'entityId';
     apiName: 'PetroleumSegment';
-    description: 'One of the six oil supply-chain segments (upstream, midstream, refining, trading, shipping, distribution) measured by the meta actor.';
+    description: 'A reference record for one of the six petroleum supply-chain segments measured by the meta-actor.';
     displayName: 'Petroleum Segment';
     icon: {
       type: 'blueprint';
@@ -148,25 +160,30 @@ export interface PetroleumSegment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coverageSnapshots: $ObjectMetadata.Link<CoverageSnapshot, true>;
-      declaringManifest: $ObjectMetadata.Link<ActorManifest, false>;
+      coveringSnapshot: $ObjectMetadata.Link<CoverageSnapshot, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'segmentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CoverageRatio'
+       *   display name: 'CanonicalTargetId'
        */
-      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CountryCode'
+       */
+      countryCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,6 +199,12 @@ export interface PetroleumSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -194,27 +217,27 @@ export interface PetroleumSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCovered'
+       *   display name: 'IsInGraph'
        */
-      isCovered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isInGraph: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastMeasuredAt'
+       *   display name: 'LastSeenAt'
        */
-      lastMeasuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestId'
+       *   display name: 'OntologyVerificationState'
        */
-      manifestId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SegmentId'
+       *   display name: 'RepositoryAnchorId'
        */
-      segmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +259,7 @@ export interface PetroleumSegment extends $ObjectTypeDefinition {
     };
     rid: 'ri.PetroleumSegment';
     status: 'ACTIVE';
-    titleProperty: 'segmentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +269,7 @@ export const PetroleumSegment = {
   type: 'object',
   apiName: 'PetroleumSegment',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'segmentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PetroleumSegment',
