@@ -15,6 +15,8 @@ export {
   AttestationRecord,
   CoverageSnapshot,
   GateDecision,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   OperatorRunbook,
   PetroleumSegment,
 } from './ontology/objects.js';

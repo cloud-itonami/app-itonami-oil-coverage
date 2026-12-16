@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateAttestationRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationId: {
-      displayName: 'AttestationId';
+    attestationDigest: {
+      displayName: 'AttestationDigest';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,17 +29,17 @@ export namespace validateAttestationRecord {
       nullable: false;
       type: 'timestamp';
     };
-    decisionId: {
-      displayName: 'DecisionId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -50,7 +56,7 @@ export namespace validateAttestationRecord {
     issuedAt: {
       displayName: 'IssuedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     issuerDid: {
@@ -59,14 +65,20 @@ export namespace validateAttestationRecord {
       nullable: false;
       type: 'string';
     };
-    isValid: {
-      displayName: 'IsValid';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    scopeSegment: {
-      displayName: 'ScopeSegment';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace validateAttestationRecord {
   };
 
   /**
-   * Verify signature, schema, and scope of a single attestation; update isValid accordingly.
+   * Cryptographically verifies the attestation signature and updates the isVerified flag.
    */
   export interface Params {
-    readonly attestationId: ActionParam.PrimitiveType<'string'>;
+    readonly attestationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly issuerDid: ActionParam.PrimitiveType<'string'>;
 
-    readonly isValid: ActionParam.PrimitiveType<'boolean'>;
+    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly scopeSegment?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace validateAttestationRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Verify signature, schema, and scope of a single attestation; update isValid accordingly.
+     * Cryptographically verifies the attestation signature and updates the isVerified flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateAttestationRecord.Params,
@@ -132,29 +148,31 @@ export namespace validateAttestationRecord {
 }
 
 /**
- * Verify signature, schema, and scope of a single attestation; update isValid accordingly.
+ * Cryptographically verifies the attestation signature and updates the isVerified flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attestationId
+ * @param {ActionParam.PrimitiveType<"string">} attestationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [decisionId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
  * @param {ActionParam.PrimitiveType<"string">} issuerDid
- * @param {ActionParam.PrimitiveType<"boolean">} isValid
- * @param {ActionParam.PrimitiveType<"string">} [scopeSegment]
+ * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateAttestationRecord extends ActionDefinition<validateAttestationRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateAttestationRecord';
-    description: 'Verify signature, schema, and scope of a single attestation; update isValid accordingly.';
+    description: 'Cryptographically verifies the attestation signature and updates the isVerified flag.';
     displayName: 'Validate Attestation Record';
     modifiedEntities: {
       AttestationRecord: {

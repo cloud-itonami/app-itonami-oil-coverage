@@ -11,20 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureCoverageSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    cellPlanOutput: {
-      displayName: 'CellPlanOutput';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    coveredCount: {
-      displayName: 'CoveredCount';
+    coverageRatio: {
+      displayName: 'CoverageRatio';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    coveredSegmentCount: {
+      displayName: 'CoveredSegmentCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -41,6 +41,12 @@ export namespace captureCoverageSnapshot {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,26 +59,26 @@ export namespace captureCoverageSnapshot {
       nullable: false;
       type: 'string';
     };
-    overallCoverage: {
-      displayName: 'OverallCoverage';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    segmentId: {
-      displayName: 'SegmentId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    snapshotId: {
-      displayName: 'SnapshotId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotTimestamp: {
+      displayName: 'SnapshotTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
-    totalSegments: {
-      displayName: 'TotalSegments';
+    totalExpectedCount: {
+      displayName: 'TotalExpectedCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -92,30 +98,32 @@ export namespace captureCoverageSnapshot {
   };
 
   /**
-   * Record a new point-in-time snapshot of all six segments' coverage status.
+   * Records a new point-in-time measurement of segment coverage across country-segment pairs.
    */
   export interface Params {
-    readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cellPlanOutput?: ActionParam.PrimitiveType<'string'> | null;
+    readonly coverageRatio?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly coveredCount: ActionParam.PrimitiveType<'integer'>;
+    readonly coveredSegmentCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly overallCoverage?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly segmentId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly snapshotId: ActionParam.PrimitiveType<'string'>;
+    readonly snapshotTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly totalSegments: ActionParam.PrimitiveType<'integer'>;
+    readonly totalExpectedCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace captureCoverageSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new point-in-time snapshot of all six segments' coverage status.
+     * Records a new point-in-time measurement of segment coverage across country-segment pairs.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureCoverageSnapshot.Params,
@@ -140,30 +148,31 @@ export namespace captureCoverageSnapshot {
 }
 
 /**
- * Record a new point-in-time snapshot of all six segments' coverage status.
+ * Records a new point-in-time measurement of segment coverage across country-segment pairs.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
- * @param {ActionParam.PrimitiveType<"string">} [cellPlanOutput]
- * @param {ActionParam.PrimitiveType<"integer">} coveredCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [coverageRatio]
+ * @param {ActionParam.PrimitiveType<"integer">} coveredSegmentCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [overallCoverage]
- * @param {ActionParam.PrimitiveType<"string">} [segmentId]
- * @param {ActionParam.PrimitiveType<"string">} snapshotId
- * @param {ActionParam.PrimitiveType<"integer">} totalSegments
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} snapshotTimestamp
+ * @param {ActionParam.PrimitiveType<"integer">} totalExpectedCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureCoverageSnapshot extends ActionDefinition<captureCoverageSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureCoverageSnapshot';
-    description: "Record a new point-in-time snapshot of all six segments' coverage status.";
+    description: 'Records a new point-in-time measurement of segment coverage across country-segment pairs.';
     displayName: 'Capture Coverage Snapshot';
     modifiedEntities: {
       CoverageSnapshot: {
